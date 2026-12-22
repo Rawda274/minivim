@@ -18,5 +18,6 @@ typedef struct {
 int  line_init(Line *line);
 void line_free(Line *line);
 int  line_insert_char(Line *line, size_t col, char c);
+int  line_delete_char(Line *line, size_t col);
 
 #endif

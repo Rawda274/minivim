@@ -15,6 +15,8 @@ int main(void)
     for (i = 0; i < 100; i++)
         line_insert_char(&l, l.length, 'x');
     printf("len=%zu cap=%zu\n", l.length, l.capacity);
+    line_delete_char(&l, 0);
+    printf("after delete: len=%zu first=%c\n", l.length, l.text[0]);
     line_free(&l);
     return 0;
 }

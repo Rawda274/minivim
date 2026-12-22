@@ -45,3 +45,11 @@ int line_insert_char(Line *line, size_t col,char c){
    line->length++;
    return 0;
 }
+
+int line_delete_char(Line *line, size_t col){
+    if (col >= line->length)
+       return -1;
+    memmove(line->text + col, line->text + col +1, line->length - col);
+    line->length--;
+    return 0;
+}
