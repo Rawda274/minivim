@@ -3,6 +3,25 @@
 #include <string.h>
 #include "buffer.h"
 
+static int line_reserve(Line *line, size_t needed)
+{
+  size_t new_cap = line->capacity;
+  char *tmp;
+
+  if (needed <= line->capacity)
+    return 0;
+  if (new_cap == 0)
+    new_cap = 16;
+  while (new_cap < needed)
+    new_cap *=2;
+  tmp = realloc(line->text, new_cap);
+  if (tmp == NULL)
+     return -1;
+  line->text = tmp;
+  line->capacity = new_cap;
+  return 0;
+}
+
 int line_init(Line *line)
 {
     line->text = malloc(16);
@@ -51,5 +70,37 @@ int line_delete_char(Line *line, size_t col){
        return -1;
     memmove(line->text + col, line->text + col +1, line->length - col);
     line->length--;
+    return 0;
+}
+
+int line_split(Line *line, size_t col, Line *tail)
+{
+  size_t n;
+
+  if (col > line->length)
+    return -1;
+  if (line_init(tail) != 0)
+    return -1;
+
+  n = line->length - col;
+  if (line_reserve(tail, n+1) != 0) {
+    line_free(tail);
+    return -1;
+  }
+  memcpy(tail->text, line->text + col, n);
+  tail->text[n] = '\0';
+  tail->length = n;
+
+  line->text[col] = '\0';
+  line->length = col;
+  return 0;
+}
+
+int line_join(Line *dst, const Line *src)
+{
+    if (line_reserve(dst, dst->length + src->length + 1) != 0)
+        return -1;
+    memcpy(dst->text + dst->length, src->text, src->length + 1);
+    dst->length += src->length;
     return 0;
 }

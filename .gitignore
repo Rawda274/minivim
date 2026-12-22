@@ -3,3 +3,4 @@ minivim
 *.o
 *:Zone.Identifier
 buffer_test
+split_test

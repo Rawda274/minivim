@@ -19,5 +19,7 @@ int  line_init(Line *line);
 void line_free(Line *line);
 int  line_insert_char(Line *line, size_t col, char c);
 int  line_delete_char(Line *line, size_t col);
+int line_split(Line *line, size_t col, Line *tail);
+int line_join(Line *dst, const Line *src);
 
 #endif
