@@ -1,0 +1,22 @@
+#ifndef BUFFER_H
+#define BUFFER_H
+
+#include <stddef.h>
+
+typedef struct {
+    char  *text;      /* characters of the line, always ends with '\0' */
+    size_t length;    /* number of characters stored (without '\0') */
+    size_t capacity;  /* number of bytes allocated */
+} Line;
+
+typedef struct {
+    Line  *lines;     /* dynamic array of lines */
+    size_t count;     /* number of lines stored */
+    size_t capacity;  /* number of lines allocated */
+} Buffer;
+
+int  line_init(Line *line);
+void line_free(Line *line);
+int  line_insert_char(Line *line, size_t col, char c);
+
+#endif
