@@ -16,3 +16,11 @@ int line_init(Line *line)
     line->capacity = 16;
     return 0;
 }
+
+void line_free(Line *line)
+{
+    free(line->text);
+    line->text = NULL;
+    line->length = 0;
+    line->capacity = 0;
+}
