@@ -24,3 +24,24 @@ void line_free(Line *line)
     line->length = 0;
     line->capacity = 0;
 }
+
+int line_insert_char(Line *line, size_t col,char c){
+    char *tmp;
+    size_t new_cap;
+    if (col > line->length)
+      return -1;
+    if(line->length + 2 > line->capacity){
+      new_cap = line->capacity * 2;
+      tmp = realloc(line->text, new_cap);
+      if (tmp == NULL)
+       return -1;
+      line->text = tmp;
+      line->capacity = new_cap;
+
+    }
+
+   memmove(line->text + col + 1, line->text + col, line->length - col + 1);
+   line->text[col] = c;
+   line->length++;
+   return 0;
+}
