@@ -11,3 +11,6 @@ t[1-5].txt
 command_test
 cmd_test.txt
 insert_test
+*.o
+minivim
+minivim_asan
