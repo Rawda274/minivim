@@ -11,6 +11,18 @@ static const char *mode_name(Mode m) {
     return "?";
 }
 
+static void scroll_to_cursor(Editor *ed) {
+    if (ed->row < ed->top_row)
+        ed->top_row = ed->row;
+    if (ed->row >= ed->top_row + TEXT_ROWS)
+        ed->top_row = ed->row - TEXT_ROWS + 1;
+    if (ed->col < ed->left_col)
+        ed->left_col = ed->col;
+    if (ed->col >= ed->left_col + SCREEN_COLS)
+        ed->left_col = ed->col - SCREEN_COLS + 1;
+}
+
+
 static void draw_row(const Editor *ed, size_t file_row) {
     const Line *line;
     size_t i, n;
@@ -20,11 +32,14 @@ static void draw_row(const Editor *ed, size_t file_row) {
         return;
     }
     line = &ed->buf.lines[file_row];
-    n = line->length;
+        line = &ed->buf.lines[file_row];
+    if (line->length <= ed->left_col)
+        return;
+    n = line->length - ed->left_col;
     if (n > SCREEN_COLS)
         n = SCREEN_COLS;
     for (i = 0; i < n; i++) {
-        unsigned char c = (unsigned char)line->text[i];
+        unsigned char c = (unsigned char)line->text[ed->left_col + i];
         putchar(c >= 32 && c < 127 ? c : '?');
     }
 }
@@ -40,12 +55,14 @@ static void draw_status_bar(const Editor *ed) {
 void display_refresh(Editor *ed) {
     size_t i;
 
+    scroll_to_cursor(ed);
     clear_screen();
     for (i = 0; i < TEXT_ROWS; i++) {
-        draw_row(ed, i);
+        draw_row(ed, ed->top_row + i);
         putchar('\n');
     }
     draw_status_bar(ed);
-    move_cursor((int)ed->row + 1, (int)ed->col + 1);
+    move_cursor((int)(ed->row - ed->top_row) + 1,
+                (int)(ed->col - ed->left_col) + 1);
     fflush(stdout);
 }
