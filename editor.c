@@ -1,6 +1,7 @@
 #include <stdio.h>
 #include <string.h>
 #include "editor_loop.h"
+#include "display.h"
 #include "fileio.h"
 #include "vim_io.h"
 
@@ -35,7 +36,10 @@ void editor_free(Editor *ed) {
 
 void editor_run(Editor *ed) {
     while (ed->running) {
-        int key = read_key();
+        int key;
+
+        display_refresh(ed);
+        key = read_key();
         if (key == VIM_KEY_EOF)
             break;
         if (key == 'q')          /* TEMPORARY exit, removed later */
