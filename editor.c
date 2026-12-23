@@ -2,6 +2,7 @@
 #include <string.h>
 #include "editor_loop.h"
 #include "display.h"
+#include "normal.h"
 #include "fileio.h"
 #include "vim_io.h"
 
@@ -44,5 +45,7 @@ void editor_run(Editor *ed) {
             break;
         if (key == 'q')          /* TEMPORARY exit, removed later */
             ed->running = 0;
+        else
+            normal_handle_key(ed, key);
     }
 }
