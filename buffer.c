@@ -231,3 +231,19 @@ fail:
     buffer_free(dst);
     return -1;
 }
+
+int buffer_equal(const Buffer *a, const Buffer *b)
+{
+    size_t i;
+
+    if (a->count != b->count)
+        return 0;
+    for (i = 0; i < a->count; i++) {
+        if (a->lines[i].length != b->lines[i].length)
+            return 0;
+        if (memcmp(a->lines[i].text, b->lines[i].text,
+                   a->lines[i].length) != 0)
+            return 0;
+    }
+    return 1;
+}
