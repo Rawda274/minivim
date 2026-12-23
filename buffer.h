@@ -27,4 +27,6 @@ void buffer_free(Buffer *b);
 int  buffer_insert_line(Buffer *b, size_t at);
 int  buffer_delete_line(Buffer *b, size_t at);
 
+int  buffer_split_line(Buffer *b, size_t row, size_t col);
+int  buffer_join_with_next(Buffer *b, size_t row);
 #endif

@@ -187,3 +187,29 @@ int buffer_delete_line(Buffer *b, size_t at)
     b->count--;
     return 0;
 }
+
+int buffer_split_line(Buffer *b, size_t row, size_t col)
+{
+    Line tail;
+
+    if (row >= b->count || col > b->lines[row].length)
+        return -1;
+    if (buffer_reserve(b, b->count + 1) != 0)
+        return -1;
+    if (line_split(&b->lines[row], col, &tail) != 0)
+        return -1;
+    memmove(b->lines + row + 2, b->lines + row + 1,
+            (b->count - row - 1) * sizeof(Line));
+    b->lines[row + 1] = tail;
+    b->count++;
+    return 0;
+}
+
+int buffer_join_with_next(Buffer *b, size_t row)
+{
+    if (row + 1 >= b->count)
+        return -1;
+    if (line_join(&b->lines[row], &b->lines[row + 1]) != 0)
+        return -1;
+    return buffer_delete_line(b, row + 1);
+}
