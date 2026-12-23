@@ -1,5 +1,6 @@
 #include <stdio.h>
 #include "normal.h"
+#include "buffer.h"
 
 static size_t line_length(const Editor *ed, size_t row) {
     return row < ed->buf.count ? ed->buf.lines[row].length : 0;
@@ -56,13 +57,43 @@ static void delete_char(Editor *ed) {
     undo_end(&ed->undo, &ed->buf);
 }
 
+static void delete_line(Editor *ed) {
+    if (undo_begin(&ed->undo, &ed->buf, ed->row, ed->col, ed->modified) != 0) {
+        snprintf(ed->msg, sizeof ed->msg, "Out of memory");
+        return;
+    }
+    if (ed->buf.count == 1) {
+        /* the only line: keep one empty line (Vim does the same) */
+        ed->buf.lines[0].length = 0;
+        ed->buf.lines[0].text[0] = '\0';
+    } else {
+        buffer_delete_line(&ed->buf, ed->row);
+        if (ed->row >= ed->buf.count)
+            ed->row = ed->buf.count - 1;   /* deleted the last line */
+    }
+    ed->col = ed->want_col < max_col(line_length(ed, ed->row))
+              ? ed->want_col : max_col(line_length(ed, ed->row));
+    ed->modified = 1;
+    undo_end(&ed->undo, &ed->buf);
+}
+
+
 void normal_handle_key(Editor *ed, int key) {
+    static int pending = 0;          /* 'd' waiting for its second key */
+
+    if (pending == 'd') {
+        pending = 0;
+        if (key == 'd')
+            delete_line(ed);
+        return;                      /* any other key cancels the d */
+    }
     switch (key) {
-    case 'h': move_left(ed);  break;
-    case 'l': move_right(ed); break;
-    case 'j': move_down(ed);  break;
-    case 'k': move_up(ed);    break;
-    case 'x': delete_char(ed); break;
+    case 'h': move_left(ed);    break;
+    case 'l': move_right(ed);   break;
+    case 'j': move_down(ed);    break;
+    case 'k': move_up(ed);      break;
+    case 'x': delete_char(ed);  break;
+    case 'd': pending = 'd';    break;
     default:  break;
     }
 }
