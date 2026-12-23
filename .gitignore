@@ -14,3 +14,4 @@ insert_test
 *.o
 minivim
 minivim_asan
+clone_test

@@ -213,3 +213,21 @@ int buffer_join_with_next(Buffer *b, size_t row)
         return -1;
     return buffer_delete_line(b, row + 1);
 }
+
+int buffer_clone(Buffer *dst, const Buffer *src)
+{
+    size_t i;
+
+    if (buffer_init(dst) != 0)
+        return -1;
+    for (i = 0; i < src->count; i++) {
+        if (i > 0 && buffer_insert_line(dst, dst->count) != 0)
+            goto fail;
+        if (line_join(&dst->lines[i], &src->lines[i]) != 0)
+            goto fail;
+    }
+    return 0;
+fail:
+    buffer_free(dst);
+    return -1;
+}
