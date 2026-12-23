@@ -104,3 +104,86 @@ int line_join(Line *dst, const Line *src)
     dst->length += src->length;
     return 0;
 }
+
+static int buffer_reserve(Buffer *b, size_t needed)
+{
+    size_t new_cap = b->capacity;
+    Line *tmp;
+
+    if (needed <= b->capacity)
+        return 0;
+    if (new_cap == 0)
+        new_cap = 16;
+    while (new_cap < needed)
+        new_cap *= 2;
+    tmp = realloc(b->lines, new_cap * sizeof(Line));
+    if (tmp == NULL)
+        return -1;
+    b->lines = tmp;
+    b->capacity = new_cap;
+    return 0;
+}
+
+int buffer_init(Buffer *b)
+{
+    b->lines = NULL;
+    b->count = 0;
+    b->capacity = 0;
+    if (buffer_reserve(b, 1) != 0)
+        return -1;
+    if (line_init(&b->lines[0]) != 0) {
+        free(b->lines);
+        b->lines = NULL;
+        b->capacity = 0;
+        return -1;
+    }
+    b->count = 1;
+    return 0;
+}
+
+void buffer_free(Buffer *b)
+{
+    size_t i;
+
+    for (i = 0; i < b->count; i++)
+        line_free(&b->lines[i]);
+    free(b->lines);
+    b->lines = NULL;
+    b->count = 0;
+    b->capacity = 0;
+}
+
+int buffer_insert_line(Buffer *b, size_t at)
+{
+    Line fresh;
+
+    if (at > b->count)
+        return -1;
+    if (line_init(&fresh) != 0)
+        return -1;
+    if (buffer_reserve(b, b->count + 1) != 0) {
+        line_free(&fresh);
+        return -1;
+    }
+    memmove(b->lines + at + 1, b->lines + at,
+            (b->count - at) * sizeof(Line));
+    b->lines[at] = fresh;
+    b->count++;
+    return 0;
+}
+
+int buffer_delete_line(Buffer *b, size_t at)
+{
+    if (at >= b->count)
+        return -1;
+    if (b->count == 1) {
+        b->lines[0].text[0] = '\0';
+        b->lines[0].length = 0;
+        return 0;
+    }
+    line_free(&b->lines[at]);
+    memmove(b->lines + at, b->lines + at + 1,
+            (b->count - at - 1) * sizeof(Line));
+    b->count--;
+    return 0;
+}

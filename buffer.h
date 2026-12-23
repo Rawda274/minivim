@@ -22,4 +22,9 @@ int  line_delete_char(Line *line, size_t col);
 int line_split(Line *line, size_t col, Line *tail);
 int line_join(Line *dst, const Line *src);
 
+int  buffer_init(Buffer *b);
+void buffer_free(Buffer *b);
+int  buffer_insert_line(Buffer *b, size_t at);
+int  buffer_delete_line(Buffer *b, size_t at);
+
 #endif
