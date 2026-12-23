@@ -5,3 +5,8 @@ minivim
 buffer_test
 split_test
 buffer_test2
+fileio_test
+t[1-5].txt
+*.out
+command_test
+cmd_test.txt
