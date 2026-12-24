@@ -1,4 +1,5 @@
 #include <stdio.h>
+#include "insert_mode.h"
 #include "normal.h"
 #include "buffer.h"
 
@@ -94,6 +95,8 @@ void normal_handle_key(Editor *ed, int key) {
     case 'k': move_up(ed);      break;
     case 'x': delete_char(ed);  break;
     case 'd': pending = 'd';    break;
+    case 'i': insert_mode_enter(ed, 0); break;
+    case 'a': insert_mode_enter(ed, 1); break;
     default:  break;
     }
 }

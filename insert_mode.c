@@ -1,0 +1,44 @@
+#include <stdio.h>
+#include "insert_mode.h"
+#include "insert.h"
+#include "vim_io.h"
+
+void insert_mode_enter(Editor *ed, int after) {
+    if (undo_begin(&ed->undo, &ed->buf, ed->row, ed->col, ed->modified) != 0) {
+        snprintf(ed->msg, sizeof ed->msg, "Out of memory");
+        return;
+    }
+    if (after && ed->buf.lines[ed->row].length > 0)
+        ed->col++;
+    ed->mode = MODE_INSERT;
+    ed->msg[0] = '\0';
+}
+
+static void leave_insert(Editor *ed) {
+    insert_leave(&ed->col);
+    ed->want_col = ed->col;
+    ed->mode = MODE_NORMAL;
+    undo_end(&ed->undo, &ed->buf);
+}
+
+void insert_mode_handle_key(Editor *ed, int key) {
+    int rc = 0;
+
+    if (key == VIM_KEY_ESC) {
+        leave_insert(ed);
+        return;
+    }
+    if (key == VIM_KEY_ENTER)
+        rc = insert_newline(&ed->buf, &ed->row, &ed->col);
+    else if (key == VIM_KEY_BACKSPACE)
+        rc = insert_backspace(&ed->buf, &ed->row, &ed->col);
+    else if (key >= 32 && key <= 126)
+        rc = insert_char(&ed->buf, &ed->row, &ed->col, key);
+    else
+        return;
+    if (rc != 0) {
+        snprintf(ed->msg, sizeof ed->msg, "Out of memory");
+        return;
+    }
+    ed->modified = 1;
+}

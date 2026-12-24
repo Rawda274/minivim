@@ -5,6 +5,7 @@
 #include "normal.h"
 #include "fileio.h"
 #include "vim_io.h"
+#include "insert_mode.h"
 
 int editor_init(Editor *ed, const char *filename) {
     FileStatus st;
@@ -43,7 +44,9 @@ void editor_run(Editor *ed) {
         key = read_key();
         if (key == VIM_KEY_EOF)
             break;
-        if (key == 'q')          /* TEMPORARY exit, removed later */
+        if (ed->mode == MODE_INSERT)
+            insert_mode_handle_key(ed, key);
+        else if (key == 'q')     /* TEMPORARY exit, removed later */
             ed->running = 0;
         else
             normal_handle_key(ed, key);
