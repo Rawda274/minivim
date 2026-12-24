@@ -2,6 +2,7 @@
 #include "insert_mode.h"
 #include "normal.h"
 #include "buffer.h"
+#include "undo.h"
 
 static size_t line_length(const Editor *ed, size_t row) {
     return row < ed->buf.count ? ed->buf.lines[row].length : 0;
@@ -78,6 +79,17 @@ static void delete_line(Editor *ed) {
     undo_end(&ed->undo, &ed->buf);
 }
 
+static void do_undo(Editor *ed) {
+    int rc = undo_undo(&ed->undo, &ed->buf,
+                       &ed->row, &ed->col, &ed->modified);
+
+    if (rc == 1)
+        snprintf(ed->msg, sizeof ed->msg, "Already at oldest change");
+    else if (rc < 0)
+        snprintf(ed->msg, sizeof ed->msg, "Out of memory");
+    ed->want_col = ed->col;
+}
+
 
 void normal_handle_key(Editor *ed, int key) {
     static int pending = 0;          /* 'd' waiting for its second key */
@@ -97,6 +109,7 @@ void normal_handle_key(Editor *ed, int key) {
     case 'd': pending = 'd';    break;
     case 'i': insert_mode_enter(ed, 0); break;
     case 'a': insert_mode_enter(ed, 1); break;
+    case 'u': do_undo(ed); break;
     default:  break;
     }
 }
