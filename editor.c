@@ -46,8 +46,6 @@ void editor_run(Editor *ed) {
             break;
         if (ed->mode == MODE_INSERT)
             insert_mode_handle_key(ed, key);
-        else if (key == 'q')     /* TEMPORARY exit, removed later */
-            ed->running = 0;
         else
             normal_handle_key(ed, key);
     }
