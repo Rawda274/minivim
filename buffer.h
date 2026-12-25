@@ -31,4 +31,6 @@ int  buffer_split_line(Buffer *b, size_t row, size_t col);
 int  buffer_join_with_next(Buffer *b, size_t row);
 
 int  buffer_clone(Buffer *dst, const Buffer *src);
+
+int  buffer_equal(const Buffer *a, const Buffer *b);
 #endif
