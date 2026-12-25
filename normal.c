@@ -149,6 +149,8 @@ void normal_handle_key(Editor *ed, int key) {
     case 'u': do_undo(ed); break;
     case VIM_KEY_CTRL_R: do_redo(ed); break;
     case ':': run_command(ed); break;
+    case 'o': insert_mode_open_line(ed, 1); break;
+    case 'O': insert_mode_open_line(ed, 0); break;
     default:  break;
     }
 }

@@ -42,3 +42,24 @@ void insert_mode_handle_key(Editor *ed, int key) {
     }
     ed->modified = 1;
 }
+
+
+void insert_mode_open_line(Editor *ed, int below) {
+    size_t at = below ? ed->row + 1 : ed->row;
+
+    if (undo_begin(&ed->undo, &ed->buf, ed->row, ed->col, ed->modified) != 0) {
+        snprintf(ed->msg, sizeof ed->msg, "Out of memory");
+        return;
+    }
+    if (buffer_insert_line(&ed->buf, at) != 0) {
+        snprintf(ed->msg, sizeof ed->msg, "Out of memory");
+        undo_end(&ed->undo, &ed->buf);
+        return;
+    }
+    ed->row = at;
+    ed->col = 0;
+    ed->want_col = 0;
+    ed->mode = MODE_INSERT;
+    ed->modified = 1;
+    ed->msg[0] = '\0';
+}
