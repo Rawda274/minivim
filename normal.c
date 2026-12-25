@@ -3,6 +3,7 @@
 #include "normal.h"
 #include "buffer.h"
 #include "undo.h"
+#include "vim_io.h"
 
 static size_t line_length(const Editor *ed, size_t row) {
     return row < ed->buf.count ? ed->buf.lines[row].length : 0;
@@ -90,6 +91,17 @@ static void do_undo(Editor *ed) {
     ed->want_col = ed->col;
 }
 
+static void do_redo(Editor *ed) {
+    int rc = undo_redo(&ed->undo, &ed->buf,
+                       &ed->row, &ed->col, &ed->modified);
+
+    if (rc == 1)
+        snprintf(ed->msg, sizeof ed->msg, "Already at newest change");
+    else if (rc < 0)
+        snprintf(ed->msg, sizeof ed->msg, "Out of memory");
+    ed->want_col = ed->col;
+}
+
 
 void normal_handle_key(Editor *ed, int key) {
     static int pending = 0;          /* 'd' waiting for its second key */
@@ -110,6 +122,7 @@ void normal_handle_key(Editor *ed, int key) {
     case 'i': insert_mode_enter(ed, 0); break;
     case 'a': insert_mode_enter(ed, 1); break;
     case 'u': do_undo(ed); break;
+    case VIM_KEY_CTRL_R: do_redo(ed); break;
     default:  break;
     }
 }
