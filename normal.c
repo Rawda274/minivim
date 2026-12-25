@@ -4,6 +4,8 @@
 #include "buffer.h"
 #include "undo.h"
 #include "vim_io.h"
+#include "command.h"
+#include "display.h"
 
 static size_t line_length(const Editor *ed, size_t row) {
     return row < ed->buf.count ? ed->buf.lines[row].length : 0;
@@ -102,6 +104,29 @@ static void do_redo(Editor *ed) {
     ed->want_col = ed->col;
 }
 
+static void run_command(Editor *ed) {
+    char line[128];
+    CommandResult res;
+
+    ed->mode = MODE_COMMAND;
+    display_refresh(ed);
+    move_cursor(SCREEN_ROWS, 1);
+    printf("\033[2K:");
+    fflush(stdout);
+    if (vim_read_line(line, sizeof line) != 0) {
+        ed->running = 0;                 /* input ended */
+        return;
+    }
+    ed->msg[0] = '\0';
+    res = command_execute(line, &ed->buf, ed->filename,
+                          &ed->modified, ed->msg, sizeof ed->msg);
+    if (res == CMD_QUIT)
+        ed->running = 0;
+    else if (ed->modified == 0)
+        undo_mark_saved(&ed->undo);
+    ed->mode = MODE_NORMAL;
+}
+
 
 void normal_handle_key(Editor *ed, int key) {
     static int pending = 0;          /* 'd' waiting for its second key */
@@ -123,6 +148,7 @@ void normal_handle_key(Editor *ed, int key) {
     case 'a': insert_mode_enter(ed, 1); break;
     case 'u': do_undo(ed); break;
     case VIM_KEY_CTRL_R: do_redo(ed); break;
+    case ':': run_command(ed); break;
     default:  break;
     }
 }

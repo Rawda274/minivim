@@ -46,8 +46,9 @@ static void draw_row(const Editor *ed, size_t file_row) {
 
 static void draw_status_bar(const Editor *ed) {
     char bar[512];
-    snprintf(bar, sizeof bar, " %s | %s | %zu:%zu | %s",
+    snprintf(bar, sizeof bar, " %s | %s%s | %zu:%zu | %s",
              mode_name(ed->mode), ed->filename,
+             ed->modified ? " [+]" : "",
              ed->row + 1, ed->col + 1, ed->msg);
     printf("\033[7m%-*.*s\033[0m", SCREEN_COLS, SCREEN_COLS, bar);
 }
