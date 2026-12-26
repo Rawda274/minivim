@@ -96,7 +96,9 @@ static void do_undo(Editor *ed) {
     int rc = undo_undo(&ed->undo, &ed->buf,
                        &ed->row, &ed->col, &ed->modified);
 
-    if (rc == 1)
+    if (rc == 0)
+        ed->msg[0] = '\0';
+    else if (rc == 1)
         snprintf(ed->msg, sizeof ed->msg, "Already at oldest change");
     else if (rc < 0)
         snprintf(ed->msg, sizeof ed->msg, "Out of memory");
@@ -107,7 +109,9 @@ static void do_redo(Editor *ed) {
     int rc = undo_redo(&ed->undo, &ed->buf,
                        &ed->row, &ed->col, &ed->modified);
 
-    if (rc == 1)
+    if (rc == 0)
+        ed->msg[0] = '\0';
+    else if (rc == 1)
         snprintf(ed->msg, sizeof ed->msg, "Already at newest change");
     else if (rc < 0)
         snprintf(ed->msg, sizeof ed->msg, "Out of memory");
