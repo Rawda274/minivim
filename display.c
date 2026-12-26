@@ -32,7 +32,6 @@ static void draw_row(const Editor *ed, size_t file_row) {
         return;
     }
     line = &ed->buf.lines[file_row];
-        line = &ed->buf.lines[file_row];
     if (line->length <= ed->left_col)
         return;
     n = line->length - ed->left_col;
