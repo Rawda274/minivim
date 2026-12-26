@@ -6,6 +6,8 @@
 #include "vim_io.h"
 #include "command.h"
 #include "display.h"
+#include "motion.h"
+#include "search.h"
 
 static size_t line_length(const Editor *ed, size_t row) {
     return row < ed->buf.count ? ed->buf.lines[row].length : 0;
@@ -137,6 +139,11 @@ void normal_handle_key(Editor *ed, int key) {
             delete_line(ed);
         return;                      /* any other key cancels the d */
     }
+
+    if (motion_handle_key(ed, key) || search_handle_key(ed, key))
+        return;
+
+        
     switch (key) {
     case 'h': move_left(ed);    break;
     case 'l': move_right(ed);   break;
