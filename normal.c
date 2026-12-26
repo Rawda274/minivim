@@ -92,30 +92,29 @@ static void delete_line(Editor *ed) {
     undo_end(&ed->undo, &ed->buf);
 }
 
+/* shared by undo and redo: show the result and remember the column */
+static void show_history_result(Editor *ed, int rc, const char *limit_msg) {
+    if (rc == 0)
+        ed->msg[0] = '\0';
+    else if (rc == 1)
+        snprintf(ed->msg, sizeof ed->msg, "%s", limit_msg);
+    else if (rc < 0)
+        snprintf(ed->msg, sizeof ed->msg, "Out of memory");
+    ed->want_col = ed->col;
+}
+
 static void do_undo(Editor *ed) {
     int rc = undo_undo(&ed->undo, &ed->buf,
                        &ed->row, &ed->col, &ed->modified);
 
-    if (rc == 0)
-        ed->msg[0] = '\0';
-    else if (rc == 1)
-        snprintf(ed->msg, sizeof ed->msg, "Already at oldest change");
-    else if (rc < 0)
-        snprintf(ed->msg, sizeof ed->msg, "Out of memory");
-    ed->want_col = ed->col;
+    show_history_result(ed, rc, "Already at oldest change");
 }
 
 static void do_redo(Editor *ed) {
     int rc = undo_redo(&ed->undo, &ed->buf,
                        &ed->row, &ed->col, &ed->modified);
 
-    if (rc == 0)
-        ed->msg[0] = '\0';
-    else if (rc == 1)
-        snprintf(ed->msg, sizeof ed->msg, "Already at newest change");
-    else if (rc < 0)
-        snprintf(ed->msg, sizeof ed->msg, "Out of memory");
-    ed->want_col = ed->col;
+    show_history_result(ed, rc, "Already at newest change");
 }
 
 static void run_command(Editor *ed) {
