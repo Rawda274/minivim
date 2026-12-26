@@ -4,12 +4,15 @@
 #include "vim_io.h"
 
 void insert_mode_enter(Editor *ed, int after) {
-    if (undo_begin(&ed->undo, &ed->buf, ed->row, ed->col, ed->modified) != 0) {
+    size_t col = ed->col;
+
+    if (after && ed->buf.lines[ed->row].length > 0)
+        col++;
+    if (undo_begin(&ed->undo, &ed->buf, ed->row, col, ed->modified) != 0) {
         snprintf(ed->msg, sizeof ed->msg, "Out of memory");
         return;
     }
-    if (after && ed->buf.lines[ed->row].length > 0)
-        ed->col++;
+    ed->col = col;
     ed->mode = MODE_INSERT;
     ed->msg[0] = '\0';
 }
@@ -30,6 +33,8 @@ void insert_mode_handle_key(Editor *ed, int key) {
     }
     if (key == VIM_KEY_ENTER)
         rc = insert_newline(&ed->buf, &ed->row, &ed->col);
+    else if (key == VIM_KEY_BACKSPACE && ed->row == 0 && ed->col == 0)
+        return;                      /* nothing before the cursor */
     else if (key == VIM_KEY_BACKSPACE)
         rc = insert_backspace(&ed->buf, &ed->row, &ed->col);
     else if (key >= 32 && key <= 126)

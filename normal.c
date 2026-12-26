@@ -18,15 +18,17 @@ static size_t max_col(size_t len) {
 }
 
 static void move_left(Editor *ed) {
-    if (ed->col > 0)
+    if (ed->col > 0) {
         ed->col--;
-    ed->want_col = ed->col;
+        ed->want_col = ed->col;
+    }
 }
 
 static void move_right(Editor *ed) {
-    if (ed->col < max_col(line_length(ed, ed->row)))
+    if (ed->col < max_col(line_length(ed, ed->row))) {
         ed->col++;
-    ed->want_col = ed->col;
+        ed->want_col = ed->col;
+    }
 }
 
 static void move_to_row(Editor *ed, size_t new_row) {
@@ -78,8 +80,14 @@ static void delete_line(Editor *ed) {
         if (ed->row >= ed->buf.count)
             ed->row = ed->buf.count - 1;   /* deleted the last line */
     }
-    ed->col = ed->want_col < max_col(line_length(ed, ed->row))
-              ? ed->want_col : max_col(line_length(ed, ed->row));
+        /* like Vim: go to the first non-blank character of the line */
+    size_t len = line_length(ed, ed->row);
+    size_t col = 0;
+
+    while (col < len && ed->buf.lines[ed->row].text[col] == ' ')
+        col++;
+    ed->col = col < len ? col : max_col(len);
+    ed->want_col = ed->col;
     ed->modified = 1;
     undo_end(&ed->undo, &ed->buf);
 }
@@ -88,7 +96,9 @@ static void do_undo(Editor *ed) {
     int rc = undo_undo(&ed->undo, &ed->buf,
                        &ed->row, &ed->col, &ed->modified);
 
-    if (rc == 1)
+    if (rc == 0)
+        ed->msg[0] = '\0';
+    else if (rc == 1)
         snprintf(ed->msg, sizeof ed->msg, "Already at oldest change");
     else if (rc < 0)
         snprintf(ed->msg, sizeof ed->msg, "Out of memory");
@@ -99,7 +109,9 @@ static void do_redo(Editor *ed) {
     int rc = undo_redo(&ed->undo, &ed->buf,
                        &ed->row, &ed->col, &ed->modified);
 
-    if (rc == 1)
+    if (rc == 0)
+        ed->msg[0] = '\0';
+    else if (rc == 1)
         snprintf(ed->msg, sizeof ed->msg, "Already at newest change");
     else if (rc < 0)
         snprintf(ed->msg, sizeof ed->msg, "Out of memory");
