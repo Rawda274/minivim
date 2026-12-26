@@ -1,9 +1,7 @@
 #include <stdlib.h>
 #include "undo.h"
 
-int buffer_equal(const Buffer *a, const Buffer *b);
-
-void clear_redo(UndoHistory *h)
+static void clear_redo(UndoHistory *h)
 {
     size_t i;
 
@@ -13,7 +11,7 @@ void clear_redo(UndoHistory *h)
     h->redo_count = 0;
 }
 
-void remove_oldest(UndoHistory *h)
+static void remove_oldest(UndoHistory *h)
 {
     size_t i;
 
@@ -24,7 +22,7 @@ void remove_oldest(UndoHistory *h)
     h->undo_count--;
 }
 
-void fix_cursor(const Buffer *b, size_t *row, size_t *col)
+static void fix_cursor(const Buffer *b, size_t *row, size_t *col)
 {
     size_t len;
 
