@@ -2,7 +2,7 @@ CC      = gcc
 CFLAGS  = -Wall -Wextra -std=c11 -g
 SAN     = -fsanitize=address
 
-SRCS    = main.c editor.c display.c normal.c insert.c insert_mode.c command.c \
+SRCS    = main.c editor.c display.c normal.c insert.c insert_mode.c motion.c search.c command.c \
           fileio.c buffer.c undo.c
 OBJS    = $(SRCS:.c=.o)
 
