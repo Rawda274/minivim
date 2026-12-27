@@ -67,7 +67,12 @@ static void delete_char(Editor *ed) {
 }
 
 static void delete_line(Editor *ed) {
-    if (undo_begin(&ed->undo, &ed->buf, ed->row, ed->col, ed->modified) != 0) {
+    /* like Vim: undo returns no further right than the first non-blank */
+    size_t back = 0;
+
+    while (back < ed->col && ed->buf.lines[ed->row].text[back] == ' ')
+        back++;
+    if (undo_begin(&ed->undo, &ed->buf, ed->row, back, ed->modified) != 0) {
         snprintf(ed->msg, sizeof ed->msg, "Out of memory");
         return;
     }
